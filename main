@@ -1,0 +1,132 @@
+#include <iostream>
+#include <cmath>
+#include <windows.h>
+
+using namespace std;
+
+// Функция для интегрирования
+double f(double x)
+{
+    return exp(-x * x);
+}
+
+// Метод левых прямоугольников
+double left(double a, double b, int n)
+{
+    double h = (b - a) / n;
+    double sum = 0;
+
+    for (int i = 0; i < n; i++)
+    {
+        double x = a + i * h;
+        sum += f(x);
+    }
+
+    return h * sum;
+}
+
+// Метод правых прямоугольников
+double right(double a, double b, int n)
+{
+    double h = (b - a) / n;
+    double sum = 0;
+
+    for (int i = 1; i <= n; i++)
+    {
+        double x = a + i * h;
+        sum += f(x);
+    }
+
+    return h * sum;
+}
+
+// Метод средних прямоугольников
+double middle(double a, double b, int n)
+{
+    double h = (b - a) / n;
+    double sum = 0;
+
+    for (int i = 0; i < n; i++)
+    {
+        double x = a + (i + 0.5) * h;
+        sum += f(x);
+    }
+
+    return h * sum;
+}
+
+// Метод трапеций
+double trapezoid(double a, double b, int n)
+{
+    double h = (b - a) / n;
+    double sum = (f(a) + f(b)) / 2;
+
+    for (int i = 1; i < n; i++)
+    {
+        double x = a + i * h;
+        sum += f(x);
+    }
+
+    return h * sum;
+}
+
+// Метод Симпсона
+double simpson(double a, double b, int n)
+{
+    double h = (b - a) / n;
+    double sum = f(a) + f(b);
+
+    for (int i = 1; i < n; i++)
+    {
+        double x = a + i * h;
+
+        if (i % 2 == 0)
+        {
+            sum += 2 * f(x);
+        }
+        else
+        {
+            sum += 4 * f(x);
+        }
+    }
+
+    return h / 3 * sum;
+}
+
+int main()
+{
+    // Настройка русской кириллицы в консоли
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+
+    double a = 0;
+    double b = 1;
+    int n = 4;
+
+    cout << "Численное интегрирование" << endl;
+    cout << "Функция: e^(-x^2)" << endl;
+    cout << "Количество отрезков: " << n << endl;
+
+    cout << endl;
+
+    cout << "Левые прямоугольники: " << left(a, b, n) << endl;
+    cout << "Правые прямоугольники: " << right(a, b, n) << endl;
+    cout << "Средние прямоугольники: " << middle(a, b, n) << endl;
+    cout << "Метод трапеций: " << trapezoid(a, b, n) << endl;
+    cout << "Метод Симпсона: " << simpson(a, b, n) << endl;
+
+    cout << endl;
+
+    // Правило Рунге
+    double I1 = simpson(a, b, n);
+    double I2 = simpson(a, b, 2 * n);
+
+    double pogreshnost = abs(I2 - I1) / 15;
+
+    cout << "Правило Рунге" << endl;
+    cout << "Результат при n: " << I1 << endl;
+    cout << "Результат при 2n: " << I2 << endl;
+    cout << "Погрешность: " << pogreshnost << endl;
+
+    return 0;
+}
